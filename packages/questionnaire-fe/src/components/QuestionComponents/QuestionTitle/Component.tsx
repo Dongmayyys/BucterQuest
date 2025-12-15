@@ -1,9 +1,29 @@
 import React from 'react'
-import { QuestionTitlePropsType } from './interface'
+import { QuestionTitlePropsType, QuestionTitleDefaultProps } from './interface'
+import { Typography } from 'antd'
 
-const QuestionTitle: React.FC<QuestionTitlePropsType> = props => {
-  const { title, level, isCenter } = props
-  return <div>QuestionTitle</div>
+const { Title } = Typography
+
+const QuestionTitle: React.FC<QuestionTitlePropsType> = (customProps: QuestionTitlePropsType) => {
+  const { title, level, isCenter, fontSize } = {
+    ...QuestionTitleDefaultProps,
+    ...customProps
+  }
+
+  return (
+    <div className={`w-full ${isCenter ? 'text-center' : ''}`}>
+      <Title
+        level={level}
+        style={{
+          fontSize: `${fontSize}px`,
+          marginTop: 0,
+          marginBottom: 0
+        }}
+      >
+        {title}
+      </Title>
+    </div>
+  )
 }
 
 export default QuestionTitle
