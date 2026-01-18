@@ -23,7 +23,9 @@ const MainLayout: React.FC = () => {
           问卷系统 &copy;2024 - present. Created by{' '}
           <Link to="https://questionnaire_secret.netlify.app/">Dongmayyys</Link> Version: {__APP_VERSION__}
         </div>
-        <div></div>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
+          
+        </a>
       </footer>
       <Spin indicator={<CustomSpin />} spinning={screenSpinning} fullscreen />
     </div>
