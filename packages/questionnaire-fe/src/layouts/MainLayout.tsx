@@ -20,12 +20,11 @@ const MainLayout: React.FC = () => {
       </main>
       <footer className="custom-footer">
         <div>
-          问卷系统 &copy;2024 - present. Created by{' '}
-          <Link to="https://questionnaire_secret.netlify.app/">Dongmayyys</Link> Version: {__APP_VERSION__}
+          问卷系统 &copy;2025 - present. Created by <Link to="mailto:dongmayyys@qq.com">Dongmayyys</Link>
         </div>
-        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
+        {/* <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
           
-        </a>
+        </a> */}
       </footer>
       <Spin indicator={<CustomSpin />} spinning={screenSpinning} fullscreen />
     </div>

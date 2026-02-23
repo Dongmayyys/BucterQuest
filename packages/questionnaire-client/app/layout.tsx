@@ -50,13 +50,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link
                 isExternal
                 className="flex items-center gap-1 text-xs md:text-sm"
-                href="https://questionnaire_secret.netlify.app/"
-                title="questionnaire_secret homepage"
+                href="mailto:dongmayyys@qq.com"
+                title="email"
               >
-                <span className="text-default-600">问卷系统&copy;2024-present.Created by</span>
+                <span className="text-default-600">问卷系统&copy;2025-present.Created by</span>
                 <p className="text-primary">Dongmayyys</p>
               </Link>
-              <span className="text-default-600"></span>
+              {/* <span className="text-default-600">ICP备56号-2</span> */}
             </footer>
           </div>
         </Providers>
