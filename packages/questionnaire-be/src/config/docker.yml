@@ -15,7 +15,7 @@ db:
     password: '12345678'
     database: 'questionnaire_db'
     port: 3307
-    synchronize: false
+    synchronize: true
     autoLoadEntities: true
     keepConnectionAlive: true
   mongo:
@@ -28,23 +28,11 @@ mailer:
   pass: 'HS35qYhKHX8UF5kE'
   host: 'smtp.163.com'
   port: 465
-# 大模型 API 配置
+# 大模型 API 配置（key 必须匹配代码中 Model 枚举值，否则后端启动崩溃）
 openai:
-  glm-4-flash:
-    model: 'glm-4-flash'
-    apiKey: '77e64eded6804e4eade10f6ca4b97d25.KOwag7tZmgPL2VyW'
-    baseURL: 'https://open.bigmodel.cn/api/paas/v4'
-  qwen-max:
-    model: 'qwen-max'
-    apiKey: 'sk-746e24bbb3d14fc7bced0a4d35453a41'
-    baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1'
-  qwen-plus:
-    model: 'qwen-plus'
-    apiKey: 'sk-746e24bbb3d14fc7bced0a4d35453a41'
-    baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1'
-  deepseek-v3:
-    model: 'deepseek-v3'
-    apiKey: 'sk-746e24bbb3d14fc7bced0a4d35453a41'
-    baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+  modelscope-qwen3-235b:
+    model: 'Qwen/Qwen3-235B-A22B'
+    apiKey: 'dummy-key-for-local-dev'
+    baseURL: 'https://api-inference.modelscope.cn/v1'
 client:
   internalApiSecret: 'questionnaire_secret'

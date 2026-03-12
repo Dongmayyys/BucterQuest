@@ -1,34 +1,20 @@
-import React from 'react'
+import React, { Suspense } from 'react'
 import { useSelector } from 'react-redux'
-import { Empty } from 'antd'
-import { ComponentType } from '@/components/QuestionComponents'
+import { Empty, Spin } from 'antd'
 import { RootState } from '@/store'
-import { ComponentInfoType } from '@/store/modules/componentsSlice'
+import { componentMap } from '@/components/QuestionComponents'
 
-// 导入各配置组件
-import TitleConfig from './configComponents/TitleConfig'
-import ParagraphConfig from './configComponents/ParagraphConfig'
-import ShortAnswerConfig from './configComponents/ShortAnswerConfig'
-import RadioConfig from './configComponents/RadioConfig'
-import CheckboxConfig from './configComponents/CheckboxConfig'
-import NPSConfig from './configComponents/NPSConfig'
-import RatingConfig from './configComponents/RatingConfig'
-import DateConfig from './configComponents/DateConfig'
-import DropdownConfig from './configComponents/DropdownConfig'
-import MatrixRadioConfig from './configComponents/MatrixRadioConfig'
-import MatrixCheckboxConfig from './configComponents/MatrixCheckboxConfig'
-import SliderConfig from './configComponents/SliderConfig'
-
-// 定义组件配置组件
+/**
+ * 属性配置面板：根据选中组件的 type 从集中映射表查找对应的配置组件
+ * 新增题型无需修改此文件，只需在 componentMap 中注册即可
+ * 配置组件通过 React.lazy 懒加载，首次打开时显示 loading
+ */
 const ComponentConfig: React.FC = () => {
-  // 从Redux获取选中的组件ID和组件列表
   const selectedId = useSelector((state: RootState) => state.components.selectedId)
   const componentList = useSelector((state: RootState) => state.components.componentList)
 
-  // 获取当前选中的组件
   const selectedComponent = componentList.find(c => c.fe_id === selectedId)
 
-  // 如果没有选中组件，显示空状态
   if (!selectedComponent) {
     return (
       <div className="h-96 flex justify-center items-center">
@@ -37,59 +23,25 @@ const ComponentConfig: React.FC = () => {
     )
   }
 
-  // 根据组件类型渲染不同的配置组件
-  const renderConfigByType = (component: ComponentInfoType) => {
-    const { type, fe_id } = component
-
-    switch (type) {
-      case ComponentType.QuestionTitle:
-        return <TitleConfig componentId={fe_id} />
-
-      case ComponentType.QuestionParagraph:
-        return <ParagraphConfig componentId={fe_id} />
-
-      case ComponentType.QuestionShortAnswer:
-        return <ShortAnswerConfig componentId={fe_id} />
-
-      case ComponentType.QuestionRadio:
-        return <RadioConfig componentId={fe_id} />
-
-      case ComponentType.QuestionCheckbox:
-        return <CheckboxConfig componentId={fe_id} />
-
-      case ComponentType.QuestionNPS:
-        return <NPSConfig componentId={fe_id} />
-
-      case ComponentType.QuestionRating:
-        return <RatingConfig componentId={fe_id} />
-
-      case ComponentType.QuestionDate:
-        return <DateConfig componentId={fe_id} />
-
-      case ComponentType.QuestionDropdown:
-        return <DropdownConfig componentId={fe_id} />
-
-      case ComponentType.QuestionMatrixRadio:
-        return <MatrixRadioConfig componentId={fe_id} />
-
-      case ComponentType.QuestionMatrixCheckbox:
-        return <MatrixCheckboxConfig componentId={fe_id} />
-
-      case ComponentType.QuestionSlider:
-        return <SliderConfig componentId={fe_id} />
-
-      // 其他组件类型的配置界面
-      default:
-        return (
-          <div className="p-4">
-            <p>当前组件类型：{type}</p>
-            <p>暂未实现此类型的配置界面</p>
-          </div>
-        )
-    }
+  const entry = componentMap[selectedComponent.type]
+  if (!entry) {
+    return (
+      <div className="p-4">
+        <p>当前组件类型：{selectedComponent.type}</p>
+        <p>暂未实现此类型的配置界面</p>
+      </div>
+    )
   }
 
-  return <div className="p-2 h-full overflow-y-auto">{renderConfigByType(selectedComponent)}</div>
+  const { ConfigComponent } = entry
+
+  return (
+    <div className="p-2 h-full overflow-y-auto">
+      <Suspense fallback={<Spin className="w-full flex justify-center pt-8" />}>
+        <ConfigComponent componentId={selectedComponent.fe_id} />
+      </Suspense>
+    </div>
+  )
 }
 
 export default ComponentConfig
