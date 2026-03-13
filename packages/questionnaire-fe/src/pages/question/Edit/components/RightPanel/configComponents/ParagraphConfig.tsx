@@ -1,18 +1,18 @@
 import React, { useEffect, useCallback } from 'react'
 import { Form, Input, InputNumber } from 'antd'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { RootState } from '@/store'
-import { updateComponentProps } from '@/store/modules/componentsSlice'
 import { QuestionParagraphPropsType } from '@/components/QuestionComponents/QuestionParagraph'
 import { useDebouncedValidate } from '../../../hooks/useDebouncedValidate'
+import { useUpdatePropsCommand } from '../../../hooks/useUpdatePropsCommand'
 
 interface ParagraphConfigProps {
   componentId: string
 }
 
 const ParagraphConfig: React.FC<ParagraphConfigProps> = ({ componentId }) => {
-  const dispatch = useDispatch()
   const [form] = Form.useForm()
+  const updateProps = useUpdatePropsCommand(componentId)
 
   // 从Redux获取组件数据
   const componentList = useSelector((state: RootState) => state.components.componentList)
@@ -29,15 +29,9 @@ const ParagraphConfig: React.FC<ParagraphConfigProps> = ({ componentId }) => {
   const onValidSuccess = useCallback(
     (allValues: any) => {
       if (!currentComponent) return
-
-      dispatch(
-        updateComponentProps({
-          fe_id: componentId,
-          newProps: allValues as QuestionParagraphPropsType
-        })
-      )
+      updateProps(allValues as QuestionParagraphPropsType)
     },
-    [currentComponent, componentId, dispatch]
+    [currentComponent, updateProps]
   )
 
   // 防抢验证函数

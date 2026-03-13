@@ -1,6 +1,6 @@
 import { LeftOutlined, SendOutlined } from '@ant-design/icons'
 import { Button, Tooltip, App } from 'antd'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useSyncExternalStore, useCallback } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import EditorButtonGroup from '@/pages/question/Edit/components/EditorButtonGroup'
 import { operationType } from '@/pages/question/Edit/components/type'
@@ -15,19 +15,18 @@ import PendingDraftDecisionModal from '@/pages/question/Edit/components/PendingD
 import useAiWorkbench from '@/pages/question/Edit/hooks/useAiWorkbench'
 import { useSelector, useDispatch } from 'react-redux'
 import { RootState } from '@/store'
+import store from '@/store'
 import apis from '@/apis'
 import { QUESTION_EDIT_PATH, MANAGE_PERSONAL_PATH } from '@/router/index'
 import {
   setVersion,
-  deleteComponent,
-  resetComponents,
-  undo,
-  redo
+  resetComponents
 } from '@/store/modules/componentsSlice'
 import { resetPageConfig } from '@/store/modules/pageConfigSlice'
 import useRequestSuccessChecker from '@/hooks/useRequestSuccessChecker'
 import { getUserInfoFromStorage } from '@/utils'
 import { normalizeQuestionnaireComponentList } from '@/utils/normalizeQuestionComponent'
+import { commandManager, DeleteComponentCommand } from '@/commands'
 
 const Edit: React.FC = () => {
   const navigate = useNavigate()
@@ -39,9 +38,12 @@ const Edit: React.FC = () => {
   const componentList = useSelector((state: RootState) => state.components.componentList)
   const pageConfig = useSelector((state: RootState) => state.pageConfig)
   const version = useSelector((state: RootState) => state.components.version)
-  const historyIndex = useSelector((state: RootState) => state.components.historyIndex)
-  const historyLength = useSelector((state: RootState) => state.components.history.length)
   const selectedId = useSelector((state: RootState) => state.components.selectedId)
+
+  // 订阅 CommandManager 的 canUndo/canRedo 状态
+  const subscribe = useCallback((cb: () => void) => commandManager.subscribe(cb), [])
+  const getSnapshot = useCallback(() => commandManager.getSnapshot(), [])
+  const { canUndo, canRedo } = useSyncExternalStore(subscribe, getSnapshot)
   const dispatch = useDispatch()
   const { isRequestSuccess } = useRequestSuccessChecker()
   const { message, modal } = App.useApp()
@@ -182,16 +184,16 @@ const Edit: React.FC = () => {
     [operationType.generate]: () => setLeftPanelActiveKey('ai'),
     [operationType.save]: saveQuestionnaire,
     [operationType.back]: () => {
-      if (historyIndex > 0) {
-        dispatch(undo())
+      if (canUndo) {
+        commandManager.undo()
         message.success('撤销成功')
       } else {
         message.info('没有可撤销的操作')
       }
     },
     [operationType.forward]: () => {
-      if (historyIndex < historyLength - 1) {
-        dispatch(redo())
+      if (canRedo) {
+        commandManager.redo()
         message.success('前进成功')
       } else {
         message.info('没有可前进的操作')
@@ -199,7 +201,9 @@ const Edit: React.FC = () => {
     },
     [operationType.delete]: () => {
       if (selectedId) {
-        dispatch(deleteComponent(selectedId))
+        commandManager.execute(
+          new DeleteComponentCommand(store.dispatch, store.getState, selectedId)
+        )
         message.success('删除成功')
       } else {
         message.warning('请选择要删除的组件')

@@ -1,20 +1,20 @@
 import React, { useEffect, useCallback } from 'react'
 import { Form, Input, Button, Checkbox } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { RootState } from '@/store'
-import { updateComponentProps } from '@/store/modules/componentsSlice'
 import { QuestionRadioPropsType } from '@/components/QuestionComponents/QuestionRadio'
 import { normalizeStringList } from '@/utils/normalizeQuestionComponent'
 import { useDebouncedValidate } from '../../../hooks/useDebouncedValidate'
+import { useUpdatePropsCommand } from '../../../hooks/useUpdatePropsCommand'
 
 interface RadioConfigProps {
   componentId: string
 }
 
 const RadioConfig: React.FC<RadioConfigProps> = ({ componentId }) => {
-  const dispatch = useDispatch()
   const [form] = Form.useForm()
+  const updateProps = useUpdatePropsCommand(componentId)
 
   // 从Redux获取组件数据
   const componentList = useSelector((state: RootState) => state.components.componentList)
@@ -36,7 +36,7 @@ const RadioConfig: React.FC<RadioConfigProps> = ({ componentId }) => {
     return normalizeStringList((currentComponent.props as QuestionRadioPropsType).options)
   }
 
-  // 立即更新组件属性的方法（用于选项操作）
+  // 立即更新组件属性（用于选项操作）—— 通过 Command 执行
   const updatePropsImmediately = (newProps: Partial<QuestionRadioPropsType>) => {
     if (!currentComponent) return
 
@@ -47,12 +47,7 @@ const RadioConfig: React.FC<RadioConfigProps> = ({ componentId }) => {
       ...newProps
     }
 
-    dispatch(
-      updateComponentProps({
-        fe_id: componentId,
-        newProps: updatedProps as QuestionRadioPropsType
-      })
-    )
+    updateProps(updatedProps as QuestionRadioPropsType)
   }
 
   // 添加选项
@@ -79,23 +74,18 @@ const RadioConfig: React.FC<RadioConfigProps> = ({ componentId }) => {
     updatePropsImmediately({ options: newOptions })
   }
 
-  // 验证通过后更新预览（表单字段的防抖验证）
+  // 验证通过后通过 Command 更新属性（表单字段的防抖验证）
   const onValidSuccess = useCallback(
     (allValues: any) => {
       if (!currentComponent) return
 
-      dispatch(
-        updateComponentProps({
-          fe_id: componentId,
-          newProps: {
-            ...currentComponent.props,
-            ...allValues,
-            options: getOptions()
-          } as QuestionRadioPropsType
-        })
-      )
+      updateProps({
+        ...currentComponent.props,
+        ...allValues,
+        options: getOptions()
+      } as QuestionRadioPropsType)
     },
-    [currentComponent, componentId, dispatch]
+    [currentComponent, updateProps]
   )
 
   // 防抖验证函数（仅用于表单字段）

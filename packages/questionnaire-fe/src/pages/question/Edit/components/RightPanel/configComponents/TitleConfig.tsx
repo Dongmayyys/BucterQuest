@@ -1,18 +1,18 @@
 import React, { useEffect, useCallback } from 'react'
 import { Form, Input, InputNumber, Switch } from 'antd'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { RootState } from '@/store'
-import { updateComponentProps } from '@/store/modules/componentsSlice'
 import { QuestionTitlePropsType } from '@/components/QuestionComponents/QuestionTitle'
 import { useDebouncedValidate } from '../../../hooks/useDebouncedValidate'
+import { useUpdatePropsCommand } from '../../../hooks/useUpdatePropsCommand'
 
 interface TitleConfigProps {
   componentId: string
 }
 
 const TitleConfig: React.FC<TitleConfigProps> = ({ componentId }) => {
-  const dispatch = useDispatch()
   const [form] = Form.useForm()
+  const updateProps = useUpdatePropsCommand(componentId)
 
   // 从Redux获取组件数据
   const componentList = useSelector((state: RootState) => state.components.componentList)
@@ -25,19 +25,13 @@ const TitleConfig: React.FC<TitleConfigProps> = ({ componentId }) => {
     }
   }, [currentComponent, form])
 
-  // 验证通过后更新预览
+  // 验证通过后通过 Command 更新属性
   const onValidSuccess = useCallback(
     (allValues: any) => {
       if (!currentComponent) return
-
-      dispatch(
-        updateComponentProps({
-          fe_id: componentId,
-          newProps: allValues as QuestionTitlePropsType
-        })
-      )
+      updateProps(allValues as QuestionTitlePropsType)
     },
-    [currentComponent, componentId, dispatch]
+    [currentComponent, updateProps]
   )
 
   // 防抖验证函数

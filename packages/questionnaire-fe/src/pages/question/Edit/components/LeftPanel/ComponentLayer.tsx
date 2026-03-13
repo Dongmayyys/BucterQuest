@@ -4,6 +4,8 @@ import { RootState } from '@/store'
 import { DeleteOutlined } from '@ant-design/icons'
 import { App, Button, Typography, Empty, Popconfirm } from 'antd'
 import { deleteComponent, setSelectedId } from '@/store/modules/componentsSlice'
+import { commandManager, DeleteComponentCommand } from '@/commands'
+import store from '@/store'
 
 const { Text } = Typography
 
@@ -15,7 +17,9 @@ const ComponentLayer: React.FC = () => {
 
   // 处理删除组件
   const handleDeleteComponent = (fe_id: string) => {
-    dispatch(deleteComponent(fe_id))
+    commandManager.execute(
+      new DeleteComponentCommand(store.dispatch, store.getState, fe_id)
+    )
     message.success('删除组件成功')
   }
 

@@ -6,6 +6,8 @@ import { RootState } from '@/store'
 import useScrollToSelected from '@/pages/question/Edit/hooks/useScrollToSelected'
 import { Typography, App } from 'antd'
 import { reorderComponents } from '@/store/modules/componentsSlice'
+import { commandManager, ReorderCommand } from '@/commands'
+import store from '@/store'
 import DevTools from '@/components/DevTools'
 import clsx from 'clsx'
 
@@ -82,7 +84,7 @@ const EditCanvas: React.FC = () => {
 
     if (sourceIndex === -1 || destinationIndex === -1) return
 
-    dispatch(reorderComponents({ sourceIndex, destinationIndex }))
+    commandManager.execute(new ReorderCommand(store.dispatch, sourceIndex, destinationIndex))
     message.success('组件顺序已更新', 0.5)
   }
 

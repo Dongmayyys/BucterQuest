@@ -18,6 +18,8 @@ import {
   FontSizeOutlined
 } from '@ant-design/icons'
 import { addComponent } from '@/store/modules/componentsSlice'
+import { commandManager, AddComponentCommand } from '@/commands'
+import store from '@/store'
 import { getComponentDefaultProps } from '@/utils/getComponentDefaultProps'
 import { App } from 'antd'
 
@@ -29,12 +31,14 @@ const ComponentMarket: React.FC = () => {
   const handleComponentClick = (type: string) => {
     const componentInfo = getComponentDefaultProps(type)
     if (componentInfo) {
-      dispatch(
-        addComponent({
+      commandManager.execute(
+        new AddComponentCommand(
+          store.dispatch,
+          store.getState,
           type,
-          title: componentInfo.title,
-          props: componentInfo.props
-        })
+          componentInfo.title,
+          componentInfo.props
+        )
       )
       message.success('添加组件成功')
     }
