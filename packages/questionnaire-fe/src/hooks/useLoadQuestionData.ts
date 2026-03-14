@@ -4,6 +4,7 @@ import { useRequest } from 'ahooks'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { resetComponents } from '@/store/modules/componentsSlice'
+import { commandManager } from '@/commands'
 import useRequestSuccessChecker from '@/hooks/useRequestSuccessChecker'
 import { resetPageConfig } from '@/store/modules/pageConfigSlice'
 import { RootState } from '@/store'
@@ -51,6 +52,8 @@ function useLoadQuestionData() {
         version
       })
     )
+    // 加载新问卷时清空操作历史，防止 undo 混入前一份问卷的操作
+    commandManager.reset()
     dispatch(
       resetPageConfig({
         ...pageConfig,
